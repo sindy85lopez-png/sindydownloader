@@ -19,7 +19,26 @@
   <div id="particles-js"></div>
 
   <div class="container py-5">
-    <h1 class="text-center mb-4">Sindy Downloader</h1>
+    <h1 class="text-center mb-3">Sindy Downloader</h1>
+
+    <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-3">
+      <span id="cobaltStatusBadge" class="badge status-badge status-missing">API Cobalt sin configurar</span>
+      <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="modal"
+        data-bs-target="#cobaltSettingsModal">
+        ⚙️ Configurar API
+      </button>
+    </div>
+
+    <div id="cobaltSetupBanner" class="alert alert-warning d-none mb-3 setup-banner" role="alert">
+      <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+        <span><strong>Falta conectar Cobalt:</strong> ingresa la URL de tu servidor Cobalt para empezar a descargar.</span>
+        <button type="button" class="btn btn-sm btn-dark text-warning border-warning" data-bs-toggle="modal"
+          data-bs-target="#cobaltSettingsModal">
+          Configurar ahora
+        </button>
+      </div>
+    </div>
+
     <div class="accordion" id="accordionExample">
       <!-- Descargar Reels -->
       <div class="accordion-item">
@@ -32,13 +51,20 @@
         <div id="collapseReels" class="accordion-collapse collapse" aria-labelledby="headingReels"
           data-bs-parent="#accordionExample">
           <div class="accordion-body">
-            <input type="text" id="reelUrl" class="form-control mb-3" placeholder="https://www.instagram.com/reel/...">
+            <div class="input-group mb-3">
+              <input type="text" id="reelUrl" class="form-control" placeholder="https://www.instagram.com/reel/...">
+              <button type="button" class="btn btn-input-action" onclick="pasteFromClipboard('reelUrl')"
+                title="Pegar enlace">Pegar</button>
+              <button type="button" class="btn btn-input-action" onclick="clearWorkflowInput('reelUrl', 'reel')"
+                title="Limpiar">✕</button>
+            </div>
             <button onclick="getReelData()" class="btn btn-primary w-100">Descargar Reel</button>
             <div id="reelLoading" class="mt-3 text-black d-none">Cargando...</div>
             <div id="reelVideoContainer" class="mt-3 d-none">
-
               <p id="reelVideoQuality" class="text-black"></p>
-              <a id="reelDownloadLink" href="#" target="_blank" class="btn btn-success">Descargar Video</a>
+              <a id="reelDownloadLink" href="#" target="_blank" rel="noopener noreferrer"
+                class="btn btn-success">Descargar Video</a>
+              <div id="reelPickerContainer" class="picker-grid d-none mt-2"></div>
             </div>
             <p id="reelError" class="mt-3 text-danger d-none">Algo salió mal. Intenta nuevamente.</p>
           </div>
@@ -56,14 +82,21 @@
         <div id="collapseEstados" class="accordion-collapse collapse" aria-labelledby="headingEstados"
           data-bs-parent="#accordionExample">
           <div class="accordion-body">
-            <input type="text" id="statusUrl" class="form-control mb-3"
-              placeholder="https://www.instagram.com/stories/...">
+            <div class="input-group mb-3">
+              <input type="text" id="statusUrl" class="form-control"
+                placeholder="https://www.instagram.com/stories/...">
+              <button type="button" class="btn btn-input-action" onclick="pasteFromClipboard('statusUrl')"
+                title="Pegar enlace">Pegar</button>
+              <button type="button" class="btn btn-input-action" onclick="clearWorkflowInput('statusUrl', 'status')"
+                title="Limpiar">✕</button>
+            </div>
             <button onclick="getStatusData()" class="btn btn-secondary w-100">Descargar Estado</button>
             <div id="statusLoading" class="mt-3 text-black d-none">Cargando...</div>
             <div id="statusVideoContainer" class="mt-3 d-none">
-
               <p id="statusVideoQuality" class="text-black"></p>
-              <a id="statusDownloadLink" href="#" target="_blank" class="btn btn-success">Descargar Video</a>
+              <a id="statusDownloadLink" href="#" target="_blank" rel="noopener noreferrer"
+                class="btn btn-success">Descargar Video</a>
+              <div id="statusPickerContainer" class="picker-grid d-none mt-2"></div>
             </div>
             <p id="statusError" class="mt-3 text-danger d-none">Algo salió mal. Intenta nuevamente.</p>
           </div>
@@ -81,19 +114,26 @@
         <div id="collapseYouTube" class="accordion-collapse collapse" aria-labelledby="headingYouTube"
           data-bs-parent="#accordionExample">
           <div class="accordion-body">
-            <input type="text" id="youtubeUrl" class="form-control mb-3"
-              placeholder="https://www.youtube.com/watch?v=...">
+            <div class="input-group mb-3">
+              <input type="text" id="youtubeUrl" class="form-control"
+                placeholder="https://www.youtube.com/watch?v=...">
+              <button type="button" class="btn btn-input-action" onclick="pasteFromClipboard('youtubeUrl')"
+                title="Pegar enlace">Pegar</button>
+              <button type="button" class="btn btn-input-action" onclick="clearWorkflowInput('youtubeUrl', 'youtube')"
+                title="Limpiar">✕</button>
+            </div>
             <button onclick="getYouTubeData()" class="btn btn-danger w-100">Descargar Video</button>
             <div id="youtubeLoading" class="mt-3 text-black d-none">Cargando...</div>
             <div id="youtubeVideoContainer" class="mt-3 d-none">
               <p id="youtubeVideoQuality" class="text-black"></p>
-              <a id="youtubeDownloadLink" href="#" target="_blank" class="btn btn-success">Descargar Video</a>
+              <a id="youtubeDownloadLink" href="#" target="_blank" rel="noopener noreferrer"
+                class="btn btn-success">Descargar Video</a>
+              <div id="youtubePickerContainer" class="picker-grid d-none mt-2"></div>
             </div>
             <p id="youtubeError" class="mt-3 text-danger d-none">Algo salió mal. Intenta nuevamente.</p>
           </div>
         </div>
       </div>
-
 
       <!-- Descargar Shorts -->
       <div class="accordion-item">
@@ -106,18 +146,26 @@
         <div id="collapseShorts" class="accordion-collapse collapse" aria-labelledby="headingShorts"
           data-bs-parent="#accordionExample">
           <div class="accordion-body">
-            <input type="text" id="shortUrl" class="form-control mb-3" placeholder="https://youtube.com/shorts/...">
+            <div class="input-group mb-3">
+              <input type="text" id="shortUrl" class="form-control" placeholder="https://youtube.com/shorts/...">
+              <button type="button" class="btn btn-input-action" onclick="pasteFromClipboard('shortUrl')"
+                title="Pegar enlace">Pegar</button>
+              <button type="button" class="btn btn-input-action" onclick="clearWorkflowInput('shortUrl', 'short')"
+                title="Limpiar">✕</button>
+            </div>
             <button onclick="getShortData()" class="btn btn-danger w-100">Descargar Short</button>
             <div id="shortLoading" class="mt-3 text-black d-none">Cargando...</div>
             <div id="shortVideoContainer" class="mt-3 d-none">
-
               <p id="shortVideoQuality" class="text-black"></p>
-              <a id="shortDownloadLink" href="#" target="_blank" class="btn btn-success">Descargar Video</a>
+              <a id="shortDownloadLink" href="#" target="_blank" rel="noopener noreferrer"
+                class="btn btn-success">Descargar Video</a>
+              <div id="shortPickerContainer" class="picker-grid d-none mt-2"></div>
             </div>
             <p id="shortError" class="mt-3 text-danger d-none">Algo salió mal. Intenta nuevamente.</p>
           </div>
         </div>
       </div>
+
       <!-- Descargar Videos de TikTok -->
       <div class="accordion-item">
         <h2 class="accordion-header" id="headingTikTok">
@@ -129,13 +177,21 @@
         <div id="collapseTikTok" class="accordion-collapse collapse" aria-labelledby="headingTikTok"
           data-bs-parent="#accordionExample">
           <div class="accordion-body">
-            <input type="text" id="tiktokUrl" class="form-control mb-3"
-              placeholder="https://www.tiktok.com/@user/video/...">
+            <div class="input-group mb-3">
+              <input type="text" id="tiktokUrl" class="form-control"
+                placeholder="https://www.tiktok.com/@user/video/...">
+              <button type="button" class="btn btn-input-action" onclick="pasteFromClipboard('tiktokUrl')"
+                title="Pegar enlace">Pegar</button>
+              <button type="button" class="btn btn-input-action" onclick="clearWorkflowInput('tiktokUrl', 'tiktok')"
+                title="Limpiar">✕</button>
+            </div>
             <button onclick="getTikTokData()" class="btn btn-warning w-100">Descargar Video</button>
             <div id="tiktokLoading" class="mt-3 text-black d-none">Cargando...</div>
             <div id="tiktokVideoContainer" class="mt-3 d-none">
               <p id="tiktokVideoQuality" class="text-black"></p>
-              <a id="tiktokDownloadLink" href="#" target="_blank" class="btn btn-success">Descargar Video</a>
+              <a id="tiktokDownloadLink" href="#" target="_blank" rel="noopener noreferrer"
+                class="btn btn-success">Descargar Video</a>
+              <div id="tiktokPickerContainer" class="picker-grid d-none mt-2"></div>
             </div>
             <p id="tiktokError" class="mt-3 text-danger d-none">Algo salió mal. Intenta nuevamente.</p>
           </div>
@@ -143,6 +199,89 @@
       </div>
     </div>
   </div>
+
+  <!-- Modal Configuración Cobalt -->
+  <div class="modal fade" id="cobaltSettingsModal" tabindex="-1" aria-labelledby="cobaltSettingsModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content cobalt-modal">
+        <div class="modal-header border-warning">
+          <h5 class="modal-title text-warning" id="cobaltSettingsModalLabel">Configurar API Cobalt</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <form id="cobaltSettingsForm">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="cobaltApiUrl" class="form-label">URL de tu instancia Cobalt</label>
+              <input type="url" id="cobaltApiUrl" class="form-control"
+                placeholder="https://tu-usuario-cobalt.hf.space">
+              <div class="form-text text-light opacity-75">
+                Pega la URL raíz de tu servidor Cobalt (sin barra final o con ella).
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="cobaltApiKey" class="form-label">API Key (opcional)</label>
+              <input type="password" id="cobaltApiKey" class="form-control"
+                placeholder="UUID si tu servidor pide Api-Key">
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label for="cobaltVideoQuality" class="form-label">Calidad</label>
+                <select id="cobaltVideoQuality" class="form-select">
+                  <option value="max">Máxima</option>
+                  <option value="1080" selected>1080p</option>
+                  <option value="720">720p</option>
+                  <option value="480">480p</option>
+                  <option value="360">360p</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label for="cobaltDownloadMode" class="form-label">Formato</label>
+                <select id="cobaltDownloadMode" class="form-select">
+                  <option value="auto" selected>Video + Audio</option>
+                  <option value="audio">Solo Audio (MP3)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" id="cobaltAlwaysProxy">
+              <label class="form-check-label" for="cobaltAlwaysProxy">
+                Forzar descarga directa por túnel (<code>alwaysProxy</code>)
+              </label>
+            </div>
+
+            <button type="button" class="btn btn-outline-warning btn-sm w-100" onclick="testCobaltConnection()">
+              Probar conexión
+            </button>
+
+            <div id="cobaltTestResult" class="d-none"></div>
+
+            <details class="mt-3 small text-light opacity-75">
+              <summary class="text-warning" style="cursor: pointer;">¿Cómo crear tu API Cobalt gratis?</summary>
+              <ol class="mt-2 mb-0 ps-3">
+                <li><strong>Render (gratis):</strong> conecta este repositorio como <strong>Blueprint</strong> (usa <code>render.yaml</code>) o como <strong>Web Service</strong> Docker en la carpeta <code>cobalt-backend</code>.</li>
+                <li><strong>Hugging Face Spaces (gratis):</strong> crea un Space Docker y sube los archivos de <code>cobalt-backend/</code>.</li>
+                <li>Pega aquí la URL generada (ej: <code>https://sindy-cobalt-api.onrender.com</code>) y tu <code>COBALT_API_KEY</code> si la configuraste.</li>
+              </ol>
+            </details>
+          </div>
+          <div class="modal-footer border-warning d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="resetCobaltConfig()">
+              Restaurar
+            </button>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <h6 class="text-center mb-4 footer">Hecho con ❤️ para facilitarte la vida.</h6>
 
   <a href="https://linktr.ee/fernan2lopezkto"
@@ -150,20 +289,21 @@
     style="text-decoration: none; font-size: large;">4CodeUy</a>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="config.js"></script>
   <script src="scripts.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/particles.js"></script>
   <script>
     particlesJS("particles-js", {
       particles: {
         number: {
-          value: 80, // Número de partículas
+          value: 80,
           density: {
             enable: true,
             value_area: 800
           }
         },
         color: {
-          value: ["#ffd700", "#000000"] // Amarillo y negro
+          value: ["#ffd700", "#000000"]
         },
         shape: {
           type: "circle",
@@ -182,7 +322,7 @@
         line_linked: {
           enable: true,
           distance: 150,
-          color: "#ffd700", // Líneas amarillas
+          color: "#ffd700",
           opacity: 0.5,
           width: 1
         },

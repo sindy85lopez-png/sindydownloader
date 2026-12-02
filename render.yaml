@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: sindy-cobalt-api
+    runtime: docker
+    plan: free
+    rootDir: cobalt-backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: CORS_WILDCARD
+        value: "1"
+      - key: FORCE_LOCAL_PROCESSING
+        value: "never"

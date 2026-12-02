@@ -1,0 +1,22 @@
+services:
+  cobalt:
+    image: ghcr.io/imputnet/cobalt:11
+    init: true
+    restart: unless-stopped
+    container_name: sindy-cobalt
+    ports:
+      - "9000:9000/tcp"
+    environment:
+      # Cambia esto por la URL pública o local donde quede accesible la API
+      API_URL: "http://localhost:9000/"
+      API_PORT: "9000"
+      CORS_WILDCARD: "1"
+      FORCE_LOCAL_PROCESSING: "never"
+      # Opcional: descomenta si quieres usar cookies (necesario para Estados de Instagram)
+      # COOKIE_PATH: "/cookies.json"
+      # Opcional: descomenta si quieres proteger la instancia con API Key
+      # API_KEY_URL: "file:///keys.json"
+      # API_AUTH_REQUIRED: "1"
+    # volumes:
+      # - ./cookies.json:/cookies.json
+      # - ./keys.json:/keys.json:ro
