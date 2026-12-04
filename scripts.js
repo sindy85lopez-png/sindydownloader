@@ -133,9 +133,31 @@ function normalizeMediaUrl(rawUrl) {
   try {
     const parsed = new URL(withScheme);
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+    if (/(^|\.)instagram\.com$/i.test(parsed.hostname) && !/^\/share(\/|$)/i.test(parsed.pathname)) {
+      const userReelMatch = parsed.pathname.match(/^\/[^/]+\/(reel|reels|p|tv)\/([^/]+)/i);
+      if (userReelMatch) {
+        parsed.pathname = `/${userReelMatch[1]}/${userReelMatch[2]}/`;
+      } else {
+        const directMatch = parsed.pathname.match(/^\/(reel|reels|p|tv)\/([^/]+)/i);
+        if (directMatch) {
+          parsed.pathname = `/${directMatch[1]}/${directMatch[2]}/`;
+        }
+      }
+    }
     return parsed.toString();
   } catch {
     return '';
+  }
+}
+
+function isImageAsset(filename, url) {
+  const imageExt = /\.(jpe?g|png|webp|gif)$/i;
+  if (filename && imageExt.test(String(filename).trim())) return true;
+  try {
+    const pathname = new URL(String(url || '')).pathname;
+    return imageExt.test(pathname);
+  } catch {
+    return false;
   }
 }
 
@@ -220,11 +242,14 @@ function renderSingleDownload(prefix, url, filename, label) {
   const downloadLink = document.getElementById(`${prefix}DownloadLink`);
   const pickerContainer = document.getElementById(`${prefix}PickerContainer`);
 
-  const safeFilename = filename || `${prefix}_video.mp4`;
+  const isImage = isImageAsset(filename, url);
+  const isAudio = /\.mp3$/i.test(String(filename || ''));
+  const safeFilename = filename || `${prefix}_video.${isImage ? 'jpg' : isAudio ? 'mp3' : 'mp4'}`;
   videoQuality.textContent = label || safeFilename;
   downloadLink.href = url;
   downloadLink.download = safeFilename;
   downloadLink.rel = 'noopener noreferrer';
+  downloadLink.textContent = isImage ? 'Descargar Imagen' : isAudio ? 'Descargar Audio' : 'Descargar Video';
   downloadLink.classList.remove('d-none');
 
   if (pickerContainer) {
@@ -366,8 +391,16 @@ async function fetchData(inputId, prefix) {
     }
 
     if (data.status === 'tunnel' || data.status === 'redirect') {
-      const modeText = config.downloadMode === 'audio' ? 'Audio MP3' : `Video (${config.videoQuality}p)`;
-      const label = data.filename ? `${modeText} — ${data.filename}` : modeText;
+      const isImage = isImageAsset(data.filename, data.url);
+      let label;
+      if (isImage && prefix === 'reel') {
+        label = `Imagen detectada (${data.filename || 'portada.jpg'}). Si era un Reel con video, Instagram bloqueó el MP4 desde el servidor.`;
+      } else if (isImage) {
+        label = data.filename ? `Imagen — ${data.filename}` : 'Imagen lista';
+      } else {
+        const modeText = config.downloadMode === 'audio' ? 'Audio MP3' : `Video (${config.videoQuality}p)`;
+        label = data.filename ? `${modeText} — ${data.filename}` : modeText;
+      }
       renderSingleDownload(prefix, data.url, data.filename, label);
       return;
     }
@@ -629,6 +662,7 @@ if (typeof module !== 'undefined' && module.exports) {
     normalizeApiUrl,
     normalizeMediaUrl,
     isSafeHttpUrl,
+    isImageAsset,
     buildCobaltHeaders,
     buildCobaltPayload,
     mapCobaltError

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sindy-downloader-v2';
+const CACHE_NAME = 'sindy-downloader-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
